@@ -25,11 +25,14 @@ Open **Controls**. Every change works for the next video: no SSH, no restart. Vi
 | New videos | Nobody can upload, on any plan |
 | Sign-ups | No new accounts. Logging in still works |
 | Pro payments | The QR code is hidden and new reference numbers are refused. You can still approve the ones already sent |
+| API | API keys can't send new videos. Results can still be downloaded, and the website is not affected |
 | Guest, Free or Pro | That plan can't upload. With Pro off, nobody can buy it either |
 
 **Message** replaces the standard text people read when something is off, for example "Back at 8 PM". It is not shown while everything is on.
 
 Each plan has its own limits: seconds of video a day, longest video, highest factor and videos at once. Once you save a plan here, its `PLAN_*` lines in `infra/.env` no longer count. People already paid for the current Pro limits, so think twice before lowering them.
+
+**Developer API** is only for Pro accounts. **Seconds of API video a day** is a limit inside the Pro daily limit: with 300, a Pro account can send 5 of its 30 minutes through the API. API videos are removed after 24 hours, and show an **API** label on **Videos** and **Monitor**.
 
 ## Ban, Pro days and one person's limit
 

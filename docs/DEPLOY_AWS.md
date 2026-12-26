@@ -85,7 +85,7 @@ For every payment, find the amount and reference number in your own GCash or May
 ## 7. Get the code and set the secrets
 
 ```bash
-git clone -b YOUR_BRANCH https://github.com/YOUR_USER/YOUR_REPO.git tweenly
+git clone --recurse-submodules https://github.com/Compile-Machines/tweenly-aiws.git tweenly
 cd tweenly
 cp infra/.env.example infra/.env
 chmod 600 infra/.env
@@ -93,9 +93,9 @@ openssl rand -hex 32   # run twice: INTERNAL_KEY and AUTH_SECRET
 nano infra/.env
 ```
 
-Set `DOMAIN`, the two database URLs, `INTERNAL_KEY`, `AUTH_SECRET` and **`JOB_SERVICE_MEM_LIMIT=5g`** (the server has 8 GB). Leave the Pro payment lines empty for now.
+Set `DOMAIN`, the two database URLs, `INTERNAL_KEY`, `AUTH_SECRET` and **`ENGINE_MEM_LIMIT=4g`** (the server has 8 GB). Leave the Pro payment lines empty for now.
 
-A private repo needs a GitHub token or deploy key to clone. In the database URLs, URL-encode special characters in the password.
+In the database URLs, URL-encode special characters in the password.
 
 ## 8. Start
 
@@ -128,28 +128,13 @@ Usage is counted in seconds of **source** video over a rolling 24 hours. Failed 
 
 Change them on `/admin`, under **Controls** ([ADMIN.md](ADMIN.md)). It works at once. The `PLAN_*` lines in `infra/.env` are only the starting values.
 
-## Update automatically
-
-Every push to `main` runs the tests on GitHub (`.github/workflows/deploy.yml`), then `infra/deploy.sh` on the server. It builds next to the running site, switches, and checks the real site. If the build or the check fails, the old version stays or comes back, and the run is red on GitHub's **Actions** tab. Database changes are not rolled back. Changes to `infra/.env` are never sent by git: change it on the server, then run the update. What is automatic and what is not: [UPDATING.md](UPDATING.md).
-
-Setup, once:
-
-1. Make a key without a password: `ssh-keygen -t ed25519 -C tweenly-deploy -f tweenly_deploy`.
-2. Add this as one line to `~/.ssh/authorized_keys` on the server. The key can then only start an update:
-   ```
-   command="cd ~/tweenly && { [ -f infra/deploy.sh ] || git pull -q --ff-only; } && bash infra/deploy.sh",restrict PUBLIC_KEY
-   ```
-3. GitHub repo -> **Settings -> Secrets and variables -> Actions**: add the private key as `DEPLOY_SSH_KEY`, then delete it from your PC.
-4. Security group: SSH (22) from anywhere, because GitHub's addresses change. Only keys can log in.
-5. For another server, change the hostname and `SERVER_IDENTITY` in `deploy.yml` (`ssh-keyscan -t ed25519 HOST`).
-
-## Update by hand
+## Update
 
 ```bash
 bash ~/tweenly/infra/deploy.sh
 ```
 
-It does the same, with the same way back. Either way, an update waits up to 10 minutes for videos in progress; one that takes longer fails.
+It installs the versions this repository records ([UPDATING.md](UPDATING.md)). It builds next to the running site, switches, and checks the real site. If something fails, the old version stays or comes back. Database changes are not rolled back. An update waits up to 10 minutes for videos in progress; one that takes longer fails.
 
 Don't run the app on your PC with the live database URLs: job-service marks every unfinished video as failed when it starts. Use separate Neon databases there.
 
@@ -163,11 +148,11 @@ docker compose -f infra/docker-compose.yml -f infra/docker-compose.prod.yml logs
 | --- | --- |
 | No HTTPS certificate (caddy logs) | DuckDNS IP, `DOMAIN`, and the security group rules for 80 and 443 |
 | Site times out but Caddy is running | The security group, and that the instance still has the IP DuckDNS points to |
-| A Java service keeps restarting | The database URLs in `infra/.env`; `JOB_SERVICE_MEM_LIMIT` (5g on 8 GB) |
+| A Java service keeps restarting | The database URLs in `infra/.env`; free memory on the server |
 | Pro says "Not available right now" | **Controls** on `/admin`: Pro and Pro payments are on. Then `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `infra/.env`, and a file named exactly `gcash.png` or `maya.png` in `infra/payment-qr/` |
 | `/admin` says the login is off | `ADMIN_EMAIL` and `ADMIN_PASSWORD` (at least 12 characters) in `infra/.env`, then the start command again |
 | No Telegram message | `backend` logs for `telegram alert failed`; send your bot a message first |
 | No email alert | `backend` logs for `[email]`: usually a wrong `BREVO_API_KEY`, an unverified `EMAIL_FROM`, or an IP address Brevo blocked. Check spam too |
 | Disk is full | `df -h`; delete old videos in the app; `docker image prune` |
 
-The site is public: anyone can upload as a guest within the guest limits, and uploads (500 MB each at most) use your disk. Videos are never deleted automatically.
+The site is public: anyone can upload as a guest within the guest limits, and uploads (500 MB each at most) use your disk. Website videos are never deleted automatically; API videos are, after 24 hours.

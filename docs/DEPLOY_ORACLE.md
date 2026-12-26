@@ -70,7 +70,7 @@ Connect again, then check `docker compose version` (2.24 or newer).
 ## 7. Get the code and set the secrets
 
 ```bash
-git clone -b YOUR_BRANCH https://github.com/YOUR_USER/YOUR_REPO.git tweenly
+git clone --recurse-submodules https://github.com/Compile-Machines/tweenly-aiws.git tweenly
 cd tweenly
 cp infra/.env.example infra/.env
 chmod 600 infra/.env
@@ -98,7 +98,7 @@ Open `https://YOUR_DOMAIN/interpolate` (the app; the landing page is at `/docs`)
 ## Update later
 
 ```bash
-cd tweenly && git pull
+cd tweenly && git pull && git submodule update --init --recursive
 docker compose -f infra/docker-compose.yml -f infra/docker-compose.prod.yml up -d --build
 ```
 
@@ -118,4 +118,4 @@ docker compose -f infra/docker-compose.yml -f infra/docker-compose.prod.yml logs
 | Disk is full | `df -h`; delete old videos in the app; `docker image prune` |
 
 The site is public: anyone can sign up or upload as a guest, and uploads (500 MB each at most) use your disk.
-Videos are never deleted automatically.
+Website videos are never deleted automatically; API videos are, after 24 hours.

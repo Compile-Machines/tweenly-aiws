@@ -1,20 +1,20 @@
 # Updating the live site
 
+> The live site still runs from the old repository, `JianoFreo/tweenly`. Until it is moved here, use the copy of this page in that repository.
+
 The site runs on one AWS server. Your PC can be off.
 
 ## What updates by itself, and what doesn't
 
-**The rule:** if the change is in a file that git commits, pushing to `main` updates the live site. The admin login, price, alert keys and QR images are changed on `/admin`. Only the few server settings at the bottom are done by hand.
+**The rule:** the live site runs the versions of `ui`, `bff`, `engine` and `services/*` that this repository records. Pushing to one of those repositories runs its tests. To put the new version live, record it here and push, then run **B**. The admin login, price, alert keys and QR images are changed on `/admin`. Only the few server settings at the bottom are done by hand.
 
-This needs the one-time setup in [DEPLOY_AWS.md](DEPLOY_AWS.md), "Update automatically". Until the **deploy** step on GitHub is green, run **B** after every push.
-
-### Automatic: commit and push to `main`
+### Commit, push, then **B**
 
 | What changed | Notes |
 | --- | --- |
-| Website, admin pages, text, design (`frontend/`) | |
-| API, alerts, emails (`backend/`) | |
-| Java services and the Python engine (`services/`) | |
+| Website, admin pages, text, design (`ui`) | |
+| API, alerts, emails (`bff`) | |
+| Java services (`services/*`) and the engine (`engine`) | |
 | New packages (`package.json`, `pom.xml`, `requirements.txt`) | |
 | New database tables or columns in the Java code | Added when the new version starts |
 | `docker-compose` files, Dockerfiles, `Caddyfile` | A new public port must also be opened in AWS |
@@ -24,7 +24,7 @@ This needs the one-time setup in [DEPLOY_AWS.md](DEPLOY_AWS.md), "Update automat
 These work at once ([ADMIN.md](ADMIN.md)):
 
 - **Settings**: admin email and password, Pro price, Brevo and Telegram keys, GCash and Maya QR images
-- **Controls**: plan limits, and turning uploads, sign-ups or payments on or off
+- **Controls**: plan limits, the API limit, and turning uploads, sign-ups, payments or the API on or off
 - **Users**, **Videos**, **Payments**: bans, Pro days, cancelling, approving
 
 ### By hand: rare
@@ -34,20 +34,21 @@ These work at once ([ADMIN.md](ADMIN.md)):
 | Forgot the admin password | Put a new `ADMIN_PASSWORD` in the settings file with **A**, then **B**. The login from the file counts again |
 | `INTERNAL_KEY`, `AUTH_SECRET` | **A**, then **B**. A new `AUTH_SECRET` logs everybody out, ends guest blocks, and everything on **Settings** must be entered again |
 | Neon password | Reset it in Neon, put the new one in `JOBS_DB_URL` **and** `MEDIA_DB_URL` with **A**, then **B** right away |
-| New code that needs a new setting | Add it to `docker-compose.yml` and `.env.example`. **A** first, then commit and push. No **B** |
+| New code that needs a new setting | Add it to `docker-compose.yml` and `.env.example`. **A** first, then commit, push and **B** |
 | Renaming or deleting a database column or table | Never automatic. Back up first, then use Neon's SQL editor |
-| Domain | DNS at the domain provider, then `DOMAIN` with **A**, then **B**. Also the address in `deploy.yml` |
+| Domain | DNS at the domain provider, then `DOMAIN` with **A**, then **B** |
 | Server size, disk, open ports | AWS console |
 | Ubuntu says "System restart required" | **D**, about once a month |
-| The update is red on GitHub | Fix the code and push again. **C** shows the reason |
+| A test is red on GitHub | Fix the code and push again before you put it live |
 | The site is down | **C** |
 
 ## Normal update
 
-1. Commit and push to `main`. In VS Code, committing also pushes when `git.postCommitCommand` is `push`.
-2. Watch the **Actions** tab on GitHub. Green: the new version is live. Red: a test failed and nothing changed, or the new version did not work and the old one was kept or put back. The last lines say which.
+1. Commit and push in the repository you changed, for example `ui`. Wait until its **Actions** tab on GitHub is green.
+2. In this repository, that folder now shows as changed. Commit and push it too: this records the new version.
+3. Run **B**. The last line says if the new version is live, or that the old one was kept.
 
-It is not instant: the tests run first, then the server builds. Before switching, it waits up to 10 minutes for videos in progress. A video that takes longer fails, so push big changes when the site is quiet.
+It is not instant: the server builds the new version first. Before switching, it waits up to 10 minutes for videos in progress. A video that takes longer fails, so push big changes when the site is quiet.
 
 ## Commands
 

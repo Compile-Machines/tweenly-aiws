@@ -1,0 +1,17 @@
+# Builds every image from the submodule versions recorded here. It does not deploy.
+name: Build
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    env: # not real: only so the files can be read
+      { JOBS_DB_URL: x, MEDIA_DB_URL: x, DOMAIN: localhost, INTERNAL_KEY: x, AUTH_SECRET: x }
+    steps:
+      - uses: actions/checkout@v7
+        with: { submodules: recursive }
+      - run: docker compose -f infra/docker-compose.yml -f infra/docker-compose.prod.yml config -q
+      - run: docker compose -f infra/docker-compose.yml build
+      - run: docker run --rm --add-host backend:127.0.0.1 infiniteflow-frontend nginx -t

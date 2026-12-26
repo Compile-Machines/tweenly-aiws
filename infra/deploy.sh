@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Updates the live site, and puts the old version back when the new one doesn't work.
-# GitHub Actions runs it after every push to main (.github/workflows/deploy.yml). By hand, on the server:
+# It installs the version of each submodule that this repository records. By hand, on the server:
 #
 #   bash ~/tweenly/infra/deploy.sh
 #
@@ -12,7 +12,7 @@
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 STATE="$HOME/tweenly-deploy"
-SERVICES="media-service job-service backend frontend"
+SERVICES="media-service engine job-service backend frontend"
 
 say() { echo "[deploy] $*"; }
 die() { say "FAILED: $*"; exit 1; }
@@ -29,14 +29,17 @@ save_running() {
   done
 }
 
+# ui, bff, engine and services/*: the versions this commit asks for
+get_parts() { git submodule sync -q --recursive && git submodule update -q --init --recursive; }
+
 restore() {
   local service
-  git reset -q --keep "$OLD" || say "could not restore the old code, only the old images"
+  { git reset -q --keep "$OLD" && get_parts; } || say "could not restore the old code, only the old images"
   [ "$HAVE_OLD" = yes ] || return 0
   for service in $SERVICES; do docker tag "$(image "$service"):rollback" "$(image "$service"):latest"; done
 }
 
-videos_running() { compose top job-service 2>/dev/null | grep -q 'app\.run_chunk'; }
+videos_running() { compose top engine 2>/dev/null | grep -q 'app\.run_chunk'; }
 
 wait_for_videos() {
   local i
@@ -89,6 +92,7 @@ run() {
   HAVE_OLD=no
   save_running && HAVE_OLD=yes
   git merge -q --ff-only "$NEW" || die "files were changed on the server itself; nothing was updated"
+  get_parts || { restore; die "could not download the new version. The old version is still running"; }
 
   # One at a time: building everything at once can use up the memory the live site needs
   for service in $SERVICES; do

@@ -1,5 +1,11 @@
 # tweenly-aiws
 
+Tweenly makes video smoother: it adds new frames between the ones you have, 2 to 8 times as many. There are three ways to use it:
+
+- **The website**: [tweenly.jianofreo.com](https://tweenly.jianofreo.com)
+- **The cloud API**, from your own programs, with a Pro account
+- **Your own computer**, free: [tweenly-engine](https://github.com/Compile-Machines/tweenly-engine) has the same API
+
 Parent repository for Tweenly. Each part lives in its own repository and is included here as a git submodule.
 
 | Path | Repository |
@@ -57,3 +63,61 @@ git submodule update --remote
 ```
 
 This changes the submodule commits recorded by the parent repository, so commit the result here if you want to keep it.
+
+## Run everything
+
+You need Docker and two PostgreSQL databases, `jobs_db` and `media_db` (the free plan of [Neon](https://neon.tech) works). Don't use the databases of a live site.
+
+```sh
+cp infra/.env.example infra/.env
+```
+
+Set `JOBS_DB_URL` and `MEDIA_DB_URL` in `infra/.env`, then:
+
+```sh
+docker compose -f infra/docker-compose.yml up --build
+```
+
+The app is on http://localhost:8080/interpolate.
+
+If you only want to make videos on your computer, you need only [the engine](https://github.com/Compile-Machines/tweenly-engine).
+
+## How the parts work together
+
+```mermaid
+flowchart LR
+    browser(["Browser"])
+    dev(["Your program<br/>with an API key"])
+    ui["ui<br/>React, nginx"]
+    bff["bff<br/>Express"]
+    job["job-service<br/>accounts, plans, keys, jobs"]
+    media["media-service<br/>files, ffmpeg"]
+    engine["engine<br/>Python, NumPy"]
+    jobsdb[("jobs_db")]
+    mediadb[("media_db")]
+    files[("shared folder /data")]
+
+    browser --> ui
+    dev -- "/v1" --> ui
+    ui --> bff
+    bff --> job
+    bff --> media
+    job -- "chunks" --> engine
+    job -- "join" --> media
+    job -- "progress" --> bff
+    job --> jobsdb
+    media --> mediadb
+    media <--> files
+    engine <--> files
+```
+
+1. The BFF checks who is calling and the limits, then streams the upload to media-service.
+2. job-service checks the length of the video and splits it into chunks of about 2 seconds.
+3. The engine makes the new frames of each chunk.
+4. media-service joins the chunks and puts the sound back.
+
+Each repository has its own README with the details. Running and updating the live site: [docs/UPDATING.md](docs/UPDATING.md), [docs/ADMIN.md](docs/ADMIN.md), [docs/DEPLOY_AWS.md](docs/DEPLOY_AWS.md), [docs/DEPLOY_ORACLE.md](docs/DEPLOY_ORACLE.md).
+
+## Licence
+
+The engine is [Apache-2.0](engine/LICENSE), so you can build it into your own products. Everything else is [AGPL-3.0](LICENSE): if you change it and let other people use it over a network, you must offer them your source code. Copyright 2026 Jiano Freo.

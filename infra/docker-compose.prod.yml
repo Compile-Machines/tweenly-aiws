@@ -18,10 +18,17 @@ services:
     mem_limit: 2g
     logging: *logging
 
+  engine:
+    environment:
+      ENGINE_KEY: ${INTERNAL_KEY:?Set INTERNAL_KEY in infra/.env}
+    mem_limit: ${ENGINE_MEM_LIMIT:-4g} # 4g for an 8 GB server (AWS m7i-flex.large), 6g for a 12 GB one
+    logging: *logging
+
   job-service:
     environment:
       INTERNAL_KEY: ${INTERNAL_KEY:?Set INTERNAL_KEY in infra/.env}
-    mem_limit: ${JOB_SERVICE_MEM_LIMIT:-6g} # 6g for a 12 GB server, 5g for an 8 GB one (AWS m7i-flex.large)
+      ENGINE_KEY: ${INTERNAL_KEY:?Set INTERNAL_KEY in infra/.env}
+    mem_limit: 1g
     logging: *logging
 
   backend:

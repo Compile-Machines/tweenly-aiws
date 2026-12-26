@@ -1,0 +1,10 @@
+.env
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Your GCash/Maya QR images: they show your name or number
+infra/payment-qr/*
+!infra/payment-qr/.gitkeep
