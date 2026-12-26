@@ -1,0 +1,20 @@
+[submodule "ui"]
+	path = ui
+	url = https://github.com/Compile-Machines/tweenly-ui.git
+	branch = main
+[submodule "bff"]
+	path = bff
+	url = https://github.com/Compile-Machines/tweenly-bff.git
+	branch = main
+[submodule "engine"]
+	path = engine
+	url = https://github.com/Compile-Machines/tweenly-engine.git
+	branch = main
+[submodule "services/media-service"]
+	path = services/media-service
+	url = https://github.com/Compile-Machines/tweenly-media-service.git
+	branch = main
+[submodule "services/job-service"]
+	path = services/job-service
+	url = https://github.com/Compile-Machines/tweenly-job-service.git
+	branch = main
