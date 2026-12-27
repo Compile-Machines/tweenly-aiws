@@ -24,6 +24,87 @@ Both use the same engine. Each part lives in its own repository and is included 
 | `services/media-service` | [tweenly-media-service](https://github.com/Compile-Machines/tweenly-media-service) |
 | `services/job-service` | [tweenly-job-service](https://github.com/Compile-Machines/tweenly-job-service) |
 
+## See it work
+
+### The difference
+
+The same video, played 4 times slower: first 30 frames a second, then 240.
+
+<img src="docs/animations/before-after.webp" alt="A flying squirrel moves in small jumps, then a line passes over the picture and the movement becomes smooth" width="100%">
+
+A video is a row of pictures. Tweenly draws the missing ones, shown in green.
+
+<img src="docs/animations/new-pictures.webp" alt="A row of pictures seen from the side; new pictures with green edges drop into the gaps" width="100%">
+
+### How the engine does it
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**1. Shrink**<br>Makes smaller copies of each picture, so big movements become small ones.
+
+<img src="docs/animations/1-shrink.webp" alt="A black and white picture gets smaller seven times, then the view zooms into the smallest copy, 30 by 17 pixels" width="100%">
+
+</td>
+<td width="50%" valign="top">
+
+**2. Search**<br>Finds where each patch went, by trying 81 places and keeping the closest match.
+
+<img src="docs/animations/2-search.webp" alt="A square tries 81 places on a tiny picture; the best match turns green" width="100%">
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**3. Refine**<br>Sharpens the motion on each bigger picture, down to a fraction of a pixel.
+
+<img src="docs/animations/3-refine.webp" alt="A blocky colour map of the motion gets sharper in five steps" width="100%">
+
+</td>
+<td width="50%" valign="top">
+
+**4. Motion**<br>Now it knows where everything is going. The movement is drawn 4 times larger here.
+
+<img src="docs/animations/4-motion.webp" alt="The picture breaks into dots, and each dot moves along its measured motion" width="100%">
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**5. Check**<br>Follows every pixel there and back. If the trip doesn’t add up, it isn’t trusted.
+
+<img src="docs/animations/5-check.webp" alt="A line sweeps over the picture and marks the parts that are not trusted in pink" width="100%">
+
+</td>
+<td width="50%" valign="top">
+
+**6. Mix**<br>Moves both pictures to the same moment and mixes them into a new one.
+
+<img src="docs/animations/6-mix.webp" alt="Two pictures slide together and become one new picture" width="100%">
+
+</td>
+</tr>
+</table>
+
+**7. Fill.** At 8 times the frames, every step between two pictures gets seven new ones.
+
+<img src="docs/animations/7-fill.webp" alt="Nine dots under the picture light up one after the other; the seven green ones are new pictures" width="50%">
+
+### Two ways to use it
+
+**On the website.** Drop in a video, choose how many frames you want, and compare before and after. The waiting time is shortened here: this 20-second video took 3 min 7 s on a home PC.
+
+<img src="docs/animations/website.webp" alt="The Tweenly website: a video is dropped in, 8 times is chosen, the progress bar fills, and both versions play side by side" width="100%">
+
+**From your own program.** Send a video, ask if it’s ready, get the smooth one back.
+
+<img src="docs/animations/api.webp" alt="A video travels from your server to Tweenly, the progress goes to 100 percent, and the new pictures come back" width="100%">
+
+<sub>Footage: “Big Buck Bunny” © 2008 Blender Foundation, [www.bigbuckbunny.org](https://www.bigbuckbunny.org), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Cropped, slowed down and interpolated. The Blender Foundation is not affiliated with Tweenly. The motion, numbers and new pictures come from the real engine.</sub>
+
 ## Clone
 
 You need [Git](https://git-scm.com/downloads) and, for any repository that is private, a GitHub account with access to it.
