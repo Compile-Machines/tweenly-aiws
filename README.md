@@ -105,7 +105,7 @@ A video is a row of pictures. Tweenly draws the missing ones, shown in green.
 </tr>
 </table>
 
-### Two ways to use it
+### Three ways to use it
 
 **On the website.** Drop in a video, choose how many frames you want, and compare before and after. The waiting time is shortened here: this 20-second video took 3 min 7 s on a home PC.
 
@@ -114,6 +114,10 @@ A video is a row of pictures. Tweenly draws the missing ones, shown in green.
 **From your own program.** Send a video, ask if it’s ready, get the smooth one back.
 
 <img src="docs/animations/api.webp" alt="A video travels from your server to Tweenly, the progress goes to 100 percent, and the new pictures come back" width="100%">
+
+**On your own computer.** Install the engine, then run one command, or start a local API for your own programs. It’s free, and your videos stay with you. [How to install it](https://github.com/Compile-Machines/tweenly-engine#install).
+
+<img src="docs/animations/local.webp" alt="A terminal installs the engine and turns clip.mp4 from 30 into 120 frames a second in 33.7 seconds, both versions play side by side, then tweenly serve starts a local API that another program uses" width="100%">
 
 <sub>Footage: “Big Buck Bunny” © 2008 Blender Foundation, [www.bigbuckbunny.org](https://www.bigbuckbunny.org), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Cropped, slowed down and interpolated. The Blender Foundation is not affiliated with Tweenly. The motion, numbers and new pictures come from the real engine.</sub>
 
