@@ -1,8 +1,10 @@
-# Builds every image from the submodule versions recorded here. It does not deploy.
+# Builds every image from the submodule versions recorded here. When that works, it updates the live site:
+# infra/deploy.sh on the server does it, and puts the old version back when the new one doesn't work.
 name: Build
 on:
   push: { branches: [main] }
   pull_request:
+  workflow_dispatch: # the "Run workflow" button
 permissions: { contents: read }
 jobs:
   images:
@@ -15,3 +17,26 @@ jobs:
       - run: docker compose -f infra/docker-compose.yml -f infra/docker-compose.prod.yml config -q
       - run: docker compose -f infra/docker-compose.yml build
       - run: docker run --rm --add-host backend:127.0.0.1 infiniteflow-frontend nginx -t
+
+  deploy:
+    needs: images
+    # Off until the live site runs from this repository: set the variable DEPLOY to true (docs/UPDATING.md)
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    concurrency: { group: deploy, cancel-in-progress: false } # one at a time, never stopped halfway
+    steps:
+      - name: Update the server
+        env:
+          # This key can only start infra/deploy.sh on the server
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          # The server's public identity, so the key is never offered to another machine
+          SERVER_IDENTITY: tweenly.jianofreo.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINRNub7B0sCV1nxT8AHIR79z8gb8yKGFIhZYOGG1Ns1m
+        run: |
+          if [ -z "$DEPLOY_SSH_KEY" ]; then echo "::error::Add the DEPLOY_SSH_KEY secret first (docs/UPDATING.md)"; exit 1; fi
+          umask 077
+          printf '%s\n' "$DEPLOY_SSH_KEY" | tr -d '\r' > "$RUNNER_TEMP/key"
+          echo "$SERVER_IDENTITY" > "$RUNNER_TEMP/known_hosts"
+          ssh -i "$RUNNER_TEMP/key" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" -o ConnectTimeout=20 -o ServerAliveInterval=30 \
+            ubuntu@tweenly.jianofreo.com "$GITHUB_SHA"

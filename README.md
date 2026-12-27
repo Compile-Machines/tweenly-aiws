@@ -1,12 +1,20 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+  <img src="docs/logo-light.svg" alt="Tweenly logo" height="64">
+</picture>
+
 # tweenly-aiws
 
-Tweenly makes video smoother: it adds new frames between the ones you have, 2 to 8 times as many. There are three ways to use it:
+Tweenly is a hand-written motion engine that gives any video more frames, 2 to 8 times as many. No pretrained models, no GPU needed.
+
+**The engine is the product, and it works by itself.** [tweenly-engine](https://github.com/Compile-Machines/tweenly-engine) runs on your own computer, free, without an account or limits. It has no interface: you use it from a command, from Python or through a local API. [See how it compares](https://github.com/Compile-Machines/tweenly-engine/blob/main/benchmark/README.md) with FFmpeg and a trained model.
+
+This repository is everything around the engine, for people who would rather not run it themselves:
 
 - **The website**: [tweenly.jianofreo.com](https://tweenly.jianofreo.com)
-- **The cloud API**, from your own programs, with a Pro account
-- **Your own computer**, free: [tweenly-engine](https://github.com/Compile-Machines/tweenly-engine) has the same API
+- **The cloud API**, for your own programs, with a Pro account
 
-Parent repository for Tweenly. Each part lives in its own repository and is included here as a git submodule.
+Both use the same engine. Each part lives in its own repository and is included here as a git submodule.
 
 | Path | Repository |
 | --- | --- |
@@ -92,7 +100,7 @@ flowchart LR
     bff["bff<br/>Express"]
     job["job-service<br/>accounts, plans, keys, jobs"]
     media["media-service<br/>files, ffmpeg"]
-    engine["engine<br/>Python, NumPy"]
+    engine["engine<br/>Python, Numba"]
     jobsdb[("jobs_db")]
     mediadb[("media_db")]
     files[("shared folder /data")]

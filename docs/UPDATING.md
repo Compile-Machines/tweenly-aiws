@@ -2,6 +2,23 @@
 
 > The live site still runs from the old repository, `JianoFreo/tweenly`. Until it is moved here, use the copy of this page in that repository.
 
+## Moving the live site here (once)
+
+Same server, domain, databases, videos and settings. The site keeps running while the new version is built, and is away for about a minute during the switch. If the new version doesn't work, the script puts the old one back.
+
+1. In `JianoFreo/tweenly` on GitHub: **Actions** > **Deploy** > **...** > **Disable workflow**. Otherwise a push there would try to update the server too.
+2. In PowerShell:
+
+   ```powershell
+   $key = "$HOME\Downloads\tweenly (1).pem"
+   $server = "ubuntu@tweenly.jianofreo.com"
+   ssh -i $key $server "curl -fsSL https://raw.githubusercontent.com/Compile-Machines/tweenly-aiws/main/infra/move-server.sh -o ~/move.sh && bash ~/move.sh"
+   ```
+
+3. For automatic updates: in `tweenly-aiws` on GitHub, **Settings** > **Secrets and variables** > **Actions**. Add the secret `DEPLOY_SSH_KEY` (the same private key as in the old repository) and, under **Variables**, `DEPLOY` with the value `true`.
+
+After that, a push to **this** repository updates the live site by itself when every image builds. **B** below stays as the manual way. Remove this section and the note above it when it is done.
+
 The site runs on one AWS server. Your PC can be off.
 
 ## What updates by itself, and what doesn't
