@@ -87,11 +87,23 @@ A video is a row of pictures. Tweenly draws the missing ones, shown in green.
 
 </td>
 </tr>
+<tr>
+<td width="50%" valign="top">
+
+**7. Fill**<br>At 8 times the frames, every step between two pictures gets seven new ones.
+
+<img src="docs/animations/7-fill.webp" alt="Nine dots under the picture light up one after the other; the seven green ones are new pictures" width="100%">
+
+</td>
+<td width="50%" valign="top">
+
+**The maths behind it**<br>A closer look at step 3: one real pixel, solved with the engine’s own code. Click to enlarge.
+
+<img src="docs/animations/8-maths.webp" alt="The optical flow equation, the two by two system that solves it next to the code from flow.py, then the real numbers of one pixel: du is minus 0.30 and dv is minus 0.21" width="100%">
+
+</td>
+</tr>
 </table>
-
-**7. Fill.** At 8 times the frames, every step between two pictures gets seven new ones.
-
-<img src="docs/animations/7-fill.webp" alt="Nine dots under the picture light up one after the other; the seven green ones are new pictures" width="50%">
 
 ### Two ways to use it
 
