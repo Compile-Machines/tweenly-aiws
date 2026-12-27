@@ -99,7 +99,7 @@ A video is a row of pictures. Tweenly draws the missing ones, shown in green.
 
 **The maths behind it**<br>A closer look at step 3: one real pixel, solved with the engine’s own code. Click to enlarge.
 
-<img src="docs/animations/8-maths.webp" alt="The optical flow equation, the two by two system that solves it next to the code from flow.py, then the real numbers of one pixel: du is minus 0.30 and dv is minus 0.21" width="100%">
+<img src="docs/animations/8-maths.webp" alt="The optical flow equation, the two by two system that solves it next to the code from flow.py, then the real numbers of one pixel: du is 0.21 and dv is minus 0.30" width="100%">
 
 </td>
 </tr>
@@ -107,7 +107,7 @@ A video is a row of pictures. Tweenly draws the missing ones, shown in green.
 
 ### Three ways to use it
 
-**On the website.** Drop in a video, choose how many frames you want, and compare before and after. The waiting time is shortened here: this 20-second video took 3 min 7 s on a home PC.
+**On the website.** Drop in a video, choose how many frames you want, and compare before and after. The waiting time is shortened here: this 20-second video took 3 min 55 s on a home PC.
 
 <img src="docs/animations/website.webp" alt="The Tweenly website: a video is dropped in, 8 times is chosen, the progress bar fills, and both versions play side by side" width="100%">
 
@@ -117,7 +117,7 @@ A video is a row of pictures. Tweenly draws the missing ones, shown in green.
 
 **On your own computer.** Install the engine, then run one command, or start a local API for your own programs. It’s free, and your videos stay with you. [How to install it](https://github.com/Compile-Machines/tweenly-engine#install).
 
-<img src="docs/animations/local.webp" alt="A terminal installs the engine and turns clip.mp4 from 30 into 120 frames a second in 33.7 seconds, both versions play side by side, then tweenly serve starts a local API that another program uses" width="100%">
+<img src="docs/animations/local.webp" alt="A terminal installs the engine and turns clip.mp4 from 30 into 120 frames a second in 25.3 seconds, both versions play side by side, then tweenly serve starts a local API that another program uses" width="100%">
 
 <sub>Footage: “Big Buck Bunny” © 2008 Blender Foundation, [www.bigbuckbunny.org](https://www.bigbuckbunny.org), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Cropped, slowed down and interpolated. The Blender Foundation is not affiliated with Tweenly. The motion, numbers and new pictures come from the real engine.</sub>
 
