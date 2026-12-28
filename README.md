@@ -105,6 +105,12 @@ A video is a row of pictures. Tweenly draws the missing ones, shown in green.
 </tr>
 </table>
 
+### Side by side
+
+The original on the left, Tweenly’s version on the right. Both play 4 times slower, so you can see the difference.
+
+<img src="docs/animations/side-by-side.webp" alt="The same flying squirrel twice: on the left, at 30 frames a second, it moves in small jumps; on the right, at 240, it glides smoothly" width="100%">
+
 ### Three ways to use it
 
 **On the website.** Drop in a video, choose how many frames you want, and compare before and after. The waiting time is shortened here: this 20-second video took 3 min 55 s on a home PC.
