@@ -203,7 +203,7 @@ flowchart LR
     bff["bff<br/>Express"]
     job["job-service<br/>accounts, plans, keys, jobs"]
     media["media-service<br/>files, ffmpeg"]
-    engine["engine<br/>Python, Numba"]
+    engine["engine<br/>Python, Rust"]
     jobsdb[("jobs_db")]
     mediadb[("media_db")]
     files[("shared folder /data")]
