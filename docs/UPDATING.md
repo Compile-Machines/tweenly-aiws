@@ -23,7 +23,7 @@ The site runs on one AWS server. Your PC can be off.
 
 ## What updates by itself, and what doesn't
 
-**The rule:** the live site runs the versions of `ui`, `bff`, `engine` and `services/*` that this repository records. Pushing to one of those repositories runs its tests. To put the new version live, record it here and push, then run **B**. The admin login, price, alert keys and QR images are changed on `/admin`. Only the few server settings at the bottom are done by hand.
+**The rule:** the live site runs the versions of `ui`, `bff`, `engine` and `services/*` that this repository records. Pushing to `main` of one of those repositories runs its tests and makes a release, and GitHub then records that release here by itself (`.github/workflows/update-services.yml`). To put it live, run **B**. The admin login, price, alert keys and QR images are changed on `/admin`. Only the few server settings at the bottom are done by hand.
 
 ### Commit, push, then **B**
 
@@ -62,7 +62,7 @@ These work at once ([ADMIN.md](ADMIN.md)):
 ## Normal update
 
 1. Commit and push in the repository you changed, for example `ui`. Wait until its **Actions** tab on GitHub is green.
-2. In this repository, that folder now shows as changed. Commit and push it too: this records the new version.
+2. Wait for the commit "Update ui v1.0.1" in this repository. It comes within about 10 to 30 minutes after the release. To have it right away: **Actions**, **Update services**, **Run workflow**. On your PC, get it with `git pull` and `git submodule update`.
 3. Run **B**. The last line says if the new version is live, or that the old one was kept.
 
 It is not instant: the server builds the new version first. Before switching, it waits up to 10 minutes for videos in progress. A video that takes longer fails, so push big changes when the site is quiet.

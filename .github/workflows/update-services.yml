@@ -1,0 +1,44 @@
+# Moves the folders ui, bff, engine and services/* to the latest release of their repositories, and records it with a
+# commit. A release only exists when the checks of that commit passed, so broken code never gets in here.
+name: Update services
+on:
+  schedule: [{ cron: "*/10 * * * *" }] # every 10 minutes; GitHub is often some minutes late
+  workflow_dispatch: # the "Run workflow" button, for right now
+permissions: { contents: write, actions: write }
+concurrency: { group: update-services, cancel-in-progress: false }
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { submodules: true, fetch-depth: 0 } # with all commits, to see which one is newer
+      - name: Move every service to its latest release
+        id: move
+        run: |
+          moved=""
+          for folder in $(git config -f .gitmodules --get-regexp '\.path$' | cut -d ' ' -f 2); do
+            git -C "$folder" fetch -q --tags origin main
+            tag=$(git -C "$folder" tag -l 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n 1)
+            if [ -z "$tag" ]; then echo "$folder: no release yet"; continue; fi
+            # Never back: the recorded commit can be newer than the last release
+            if git -C "$folder" merge-base --is-ancestor "$tag" HEAD; then echo "$folder: has $tag already"; continue; fi
+            if ! git -C "$folder" merge-base --is-ancestor HEAD "$tag"; then
+              echo "::warning::$folder is at a commit that is not in $tag. Move it by hand once."; continue
+            fi
+            git -C "$folder" checkout -q "$tag"
+            git add "$folder"
+            moved="$moved${moved:+, }$(basename "$folder") $tag"
+          done
+          echo "moved=$moved" >> "$GITHUB_OUTPUT"
+      - name: Record it, and build everything together
+        if: steps.move.outputs.moved != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MOVED: ${{ steps.move.outputs.moved }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Update $MOVED"
+          git push
+          gh workflow run test.yml --ref main # a push made by GitHub itself doesn't start it
