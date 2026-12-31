@@ -18,3 +18,7 @@
 	path = services/job-service
 	url = https://github.com/Compile-Machines/tweenly-job-service.git
 	branch = main
+[submodule "tweenly-infra"]
+	path = tweenly-infra
+	url = https://github.com/Compile-Machines/tweenly-infra.git
+	branch = main
