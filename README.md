@@ -14,7 +14,7 @@ This repository is everything around the engine, for people who would rather not
 - **The website**: [tweenly.jianofreo.com](https://tweenly.jianofreo.com)
 - **The cloud API**, for your own programs, with a Pro account
 
-Both use the same engine. Each part lives in its own repository and is included here as a git submodule.
+Both use the same engine. Each part lives in its own repository and is included here as a git submodule. This repository is the workspace to run them together: nothing goes live from here. Each service goes live from its own `main` branch.
 
 | Path | Repository |
 | --- | --- |
@@ -23,6 +23,7 @@ Both use the same engine. Each part lives in its own repository and is included 
 | `engine` | [tweenly-engine](https://github.com/Compile-Machines/tweenly-engine) |
 | `services/media-service` | [tweenly-media-service](https://github.com/Compile-Machines/tweenly-media-service) |
 | `services/job-service` | [tweenly-job-service](https://github.com/Compile-Machines/tweenly-job-service) |
+| `tweenly-infra` | [tweenly-infra](https://github.com/Compile-Machines/tweenly-infra), the live server around the services |
 
 ## See it work
 
@@ -213,8 +214,8 @@ flowchart LR
     ui --> bff
     bff --> job
     bff --> media
-    job -- "chunks" --> engine
-    job -- "join" --> media
+    job -- "chunks (gRPC)" --> engine
+    job -- "join (gRPC)" --> media
     job -- "progress" --> bff
     job --> jobsdb
     media --> mediadb
@@ -227,7 +228,9 @@ flowchart LR
 3. The engine makes the new frames of each chunk.
 4. media-service joins the chunks and puts the sound back.
 
-Each repository has its own README with the details. Running and updating the live site: [docs/UPDATING.md](docs/UPDATING.md), [docs/ADMIN.md](docs/ADMIN.md), [docs/DEPLOY_AWS.md](docs/DEPLOY_AWS.md), [docs/DEPLOY_ORACLE.md](docs/DEPLOY_ORACLE.md).
+job-service talks to the engine and media-service over gRPC. Each of those two owns its `.proto` file, and job-service has a copy. Everything else is HTTP.
+
+Each repository has its own README with the details. Running and updating the live site: [tweenly-infra](https://github.com/Compile-Machines/tweenly-infra), [docs/ADMIN.md](docs/ADMIN.md), [docs/DEPLOY_AWS.md](docs/DEPLOY_AWS.md), [docs/DEPLOY_ORACLE.md](docs/DEPLOY_ORACLE.md).
 
 ## Licence
 
