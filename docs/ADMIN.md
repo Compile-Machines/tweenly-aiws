@@ -22,11 +22,15 @@ Open **Controls**. Every change works for the next video: no SSH, no restart. Vi
 
 | Switch | When it is off |
 | --- | --- |
-| New videos | Nobody can upload, on any plan |
+| Uploads and new videos | Nobody can upload, on any plan, and the upload form is hidden. Pro payments are paused too |
 | Sign-ups | No new accounts. Logging in still works |
-| Pro payments | The QR code is hidden and new reference numbers are refused. You can still approve the ones already sent |
+| Pro payments | The QR code is hidden and new reference numbers are refused, so nobody can buy or extend Pro. People who already paid keep Pro until their days end. You can still approve the numbers already sent |
 | API | API keys can't send new videos. Results can still be downloaded, and the website is not affected |
 | Guest, Free or Pro | That plan can't upload. With Pro off, nobody can buy it either |
+
+To stop only the sale of Pro, turn off **Pro payments**, not the **Pro** plan: with the plan off, people who already paid can't make videos.
+
+Paid days keep counting down while uploads are off. To make up for it, add days under **Users**.
 
 **Message** replaces the standard text people read when something is off, for example "Back at 8 PM". It is not shown while everything is on.
 
