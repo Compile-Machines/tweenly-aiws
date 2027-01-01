@@ -5,6 +5,8 @@
 
 # tweenly-aiws
 
+**[Website](https://tweenly.jianofreo.com/docs)** · **[Make a video](https://tweenly.jianofreo.com/interpolate)** · **[Developers](https://tweenly.jianofreo.com/developers)** · **[Get the engine](https://github.com/Compile-Machines/tweenly-engine#install)** · **[Benchmark](https://github.com/Compile-Machines/tweenly-engine/blob/main/benchmark/README.md)**
+
 Tweenly is a hand-written motion engine that gives any video more frames, 2 to 8 times as many. No pretrained models, no GPU needed.
 
 **The engine is the product, and it works by itself.** [tweenly-engine](https://github.com/Compile-Machines/tweenly-engine) runs on your own computer, free, without an account or limits. It has no interface: you use it from a command, from Python or through a local API. [See how it compares](https://github.com/Compile-Machines/tweenly-engine/blob/main/benchmark/README.md) with FFmpeg and a trained model.
@@ -12,7 +14,7 @@ Tweenly is a hand-written motion engine that gives any video more frames, 2 to 8
 This repository is everything around the engine, for people who would rather not run it themselves:
 
 - **The website**: [tweenly.jianofreo.com](https://tweenly.jianofreo.com)
-- **The cloud API**, for your own programs, with a Pro account
+- **The cloud API**, for your own programs, with a Pro account: [how to use it](https://tweenly.jianofreo.com/developers)
 
 Both use the same engine. Each part lives in its own repository and is included here as a git submodule. This repository is the workspace to run them together: nothing goes live from here. Each service goes live from its own `main` branch.
 
@@ -24,6 +26,21 @@ Both use the same engine. Each part lives in its own repository and is included 
 | `services/media-service` | [tweenly-media-service](https://github.com/Compile-Machines/tweenly-media-service) |
 | `services/job-service` | [tweenly-job-service](https://github.com/Compile-Machines/tweenly-job-service) |
 | `tweenly-infra` | [tweenly-infra](https://github.com/Compile-Machines/tweenly-infra), the live server around the services |
+
+## Useful pages
+
+| Page | What it is for |
+| --- | --- |
+| [Website](https://tweenly.jianofreo.com/docs) | What Tweenly does |
+| [Make a video](https://tweenly.jianofreo.com/interpolate) | Upload a video and get the smooth one back |
+| [Developers](https://tweenly.jianofreo.com/developers) | Code examples for the cloud API and the local engine |
+| [API keys](https://tweenly.jianofreo.com/interpolate?settings=api) | Create a key, with a Pro account |
+| [Privacy](https://tweenly.jianofreo.com/privacy) | What happens to your videos and your data |
+| [Install the engine](https://github.com/Compile-Machines/tweenly-engine#install) | Run it on your own computer, free |
+| [Engine API](https://github.com/Compile-Machines/tweenly-engine#the-api) | The local API |
+| [How the engine works](https://github.com/Compile-Machines/tweenly-engine#how-it-works) | Every step explained |
+| [Benchmark](https://github.com/Compile-Machines/tweenly-engine/blob/main/benchmark/README.md) | Compared with FFmpeg and a trained model |
+| [Run everything](#run-everything) | Start all the services with Docker |
 
 ## See it work
 
@@ -89,16 +106,9 @@ A video is a row of pictures. Tweenly draws the missing ones, shown in green.
 </td>
 </tr>
 <tr>
-<td width="50%" valign="top">
+<td colspan="2" valign="top">
 
-**7. Fill**<br>At 8 times the frames, every step between two pictures gets seven new ones.
-
-<img src="docs/animations/7-fill.webp" alt="Nine dots under the picture light up one after the other; the seven green ones are new pictures" width="100%">
-
-</td>
-<td width="50%" valign="top">
-
-**The maths behind it**<br>A closer look at step 3: one real pixel, solved with the engine’s own code. Click to enlarge.
+**The maths behind it**<br>A closer look at step 3: one real pixel, solved with the engine’s own code.
 
 <img src="docs/animations/8-maths.webp" alt="The optical flow equation, the two by two system that solves it next to the code from flow.py, then the real numbers of one pixel: du is 0.21 and dv is minus 0.30" width="100%">
 
@@ -114,15 +124,15 @@ The original on the left, Tweenly’s version on the right. Both play 4 times sl
 
 ### Three ways to use it
 
-**On the website.** Drop in a video, choose how many frames you want, and compare before and after. The waiting time is shortened here: this 20-second video took 3 min 55 s on a home PC.
+**[On the website](https://tweenly.jianofreo.com/interpolate).** Drop in a video, choose how many frames you want, and compare before and after. The waiting time is shortened here: this 20-second video took 3 min 55 s on a home PC.
 
 <img src="docs/animations/website.webp" alt="The Tweenly website: a video is dropped in, 8 times is chosen, the progress bar fills, and both versions play side by side" width="100%">
 
-**From your own program.** Send a video, ask if it’s ready, get the smooth one back.
+**[From your own program](https://tweenly.jianofreo.com/developers).** Send a video, ask if it’s ready, get the smooth one back.
 
 <img src="docs/animations/api.webp" alt="A video travels from your server to Tweenly, the progress goes to 100 percent, and the new pictures come back" width="100%">
 
-**On your own computer.** Install the engine, then run one command, or start a local API for your own programs. It’s free, and your videos stay with you. [How to install it](https://github.com/Compile-Machines/tweenly-engine#install).
+**[On your own computer](https://github.com/Compile-Machines/tweenly-engine#install).** Install the engine, then run one command, or start a local API for your own programs. It’s free, and your videos stay with you. [How to install it](https://github.com/Compile-Machines/tweenly-engine#install).
 
 <img src="docs/animations/local.webp" alt="A terminal installs the engine and turns clip.mp4 from 30 into 120 frames a second in 25.3 seconds, both versions play side by side, then tweenly serve starts a local API that another program uses" width="100%">
 
