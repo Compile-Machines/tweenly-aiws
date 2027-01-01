@@ -2,7 +2,7 @@
 
 ## Log in
 
-The first time, open `/admin` with `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `infra/.env`. It is not a Tweenly account, so don't sign up with it. Five wrong passwords lock that address out for up to 15 minutes. Change the email or password on **Settings**.
+The first time, open `/admin` with `ADMIN_EMAIL` and `ADMIN_PASSWORD`: on your PC from `infra/.env`, on the live site from `~/tweenly-live/.env` on the server. It is not a Tweenly account, so don't sign up with it. Five wrong passwords lock that address out for up to 15 minutes. Change the email or password on **Settings**.
 
 ## A payment, step by step
 

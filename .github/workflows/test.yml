@@ -10,7 +10,7 @@ jobs:
   images:
     runs-on: ubuntu-latest
     env: # not real: only so the files can be read
-      { JOBS_DB_URL: x, MEDIA_DB_URL: x, DOMAIN: localhost, INTERNAL_KEY: x, AUTH_SECRET: x }
+      { JOBS_DB_URL: x, MEDIA_DB_URL: x, INTERNAL_KEY: x, AUTH_SECRET: x }
     steps:
       - uses: actions/checkout@v7
         with: { submodules: recursive }
@@ -22,6 +22,6 @@ jobs:
             if [ ! -f "$owner" ] || [ ! -f "$copy" ]; then echo "$owner: not on both sides yet"; continue; fi
             diff "$owner" "$copy" || { echo "::error::$copy is not the same as $owner"; exit 1; }
           done
-      - run: docker compose -f infra/docker-compose.yml -f infra/docker-compose.prod.yml config -q
+      - run: docker compose -f infra/docker-compose.yml config -q
       - run: docker compose -f infra/docker-compose.yml build
       - run: docker run --rm --add-host backend:127.0.0.1 infiniteflow-frontend nginx -t
