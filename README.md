@@ -230,7 +230,7 @@ flowchart LR
 
 job-service talks to the engine and media-service over gRPC. Each of those two owns its `.proto` file, and job-service has a copy. Everything else is HTTP.
 
-Each repository has its own README with the details. Running and updating the live site: [tweenly-infra](https://github.com/Compile-Machines/tweenly-infra), [docs/ADMIN.md](docs/ADMIN.md), [docs/DEPLOY_AWS.md](docs/DEPLOY_AWS.md), [docs/DEPLOY_ORACLE.md](docs/DEPLOY_ORACLE.md).
+Each repository has its own README with the details. Running and updating the live site: [tweenly-infra](https://github.com/Compile-Machines/tweenly-infra), [docs/ADMIN.md](docs/ADMIN.md).
 
 ## Licence
 
