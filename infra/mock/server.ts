@@ -17,6 +17,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Chunk, Job, JobChangeEvent, JobDetail, JobMode, JobStatus, PreprocessStep } from "../../ui/src/interface/Job";
 import type { ProRequest } from "../../ui/src/interface/ProRequest";
 import type { PlanName, Usage } from "../../ui/src/interface/Usage";
+import type { Site } from "../../ui/src/lib/site";
 
 const PORT = Number(process.env.PORT ?? 5000);
 const SITUATIONS = ["normal", "pro", "used", "off", "fail"];
@@ -274,6 +275,20 @@ const usageOf = (owner: string): Usage => {
   };
 };
 
+/** What the public pages show. With "off", everything is switched off, with a message from the admin. */
+const site = (): Site => {
+  const on = situation !== "off";
+  return {
+    plans: { guest: { on, ...PLANS.guest }, free: { on, ...PLANS.free }, pro: { on, ...PLANS.pro } },
+    api: { on, dailySeconds: 600 },
+    signupsOn: true,
+    billingOn: on,
+    proPriceLabel: `₱${PRICE} / ${PRO_DAYS} days`,
+    message: on ? null : "New videos are paused right now. Please try again later.",
+    removesOldFiles: true,
+  };
+};
+
 const qr = (label: string) =>
   `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240"><rect width="240" height="240" fill="#fff"/><rect x="20" y="20" width="200" height="200" fill="none" stroke="#000" stroke-width="8" stroke-dasharray="16 8"/><text x="120" y="112" font-family="sans-serif" font-size="20" text-anchor="middle">${label}</text><text x="120" y="142" font-family="sans-serif" font-size="16" text-anchor="middle">not a real QR</text></svg>`)}`;
 
@@ -398,6 +413,7 @@ const pay: Handler = async ({ req, user }) => {
 const routes: Record<string, Handler> = {
   "GET /api/health": () => ({ message: "All services are up", status: "UP", services: { bff: "UP", jobService: "UP", mediaService: "UP" }, liveScreens: streams.size }),
   "GET /api/usage": ({ owner }) => usageOf(owner),
+  "GET /api/site": site,
   "POST /api/auth/login": startSession(false),
   "POST /api/auth/register": startSession(true),
 
