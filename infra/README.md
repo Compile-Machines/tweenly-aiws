@@ -1,5 +1,50 @@
 # Run and test Tweenly on your PC
 
+Two ways:
+
+- **You change only the website:** use the [pretend backend](#only-the-website). It starts in a second and needs no Docker.
+- **You change anything else, or want to test before a release:** start [everything](#what-you-need).
+
+## Only the website
+
+You need Node 24. In one window, from the root of the repository:
+
+```sh
+node infra/mock/server.ts
+```
+
+In a second window:
+
+```sh
+cd ui
+npm ci        # only the first time
+npm run dev
+```
+
+Open http://localhost:5173/interpolate. Changes in `ui` show up when you save. Ctrl+C stops each window.
+
+Uploading, progress, comparing, downloading, accounts, API keys and payments work, but nothing is real:
+
+- There is no engine. Every result is the same sample clip, and your upload is thrown away.
+- Any email and password works. The password `wrong-password` is refused, to see that message.
+- Everything is forgotten when you stop it. `/admin` is not included.
+
+For special situations, put one word behind it, for example `node infra/mock/server.ts off`:
+
+| Word | What you see |
+| --- | --- |
+| (nothing) | A guest, and the free plan once logged in |
+| `pro` | Everybody has Pro |
+| `used` | Today's limit is used up |
+| `off` | Uploads are switched off |
+| `fail` | Every new video fails halfway |
+
+If it says that port 5000 is in use, the Docker version is probably still running: stop that first. When the answers of `bff` change, change `mock/server.ts` too.
+
+<sub>Sample clip: “Big Buck Bunny” © 2008 Blender Foundation, [www.bigbuckbunny.org](https://www.bigbuckbunny.org), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Shortened, made smaller and interpolated.</sub>
+
+# Everything in Docker
+
 This starts the website, the BFF, both Java services, the engine and a small PostgreSQL in Docker. Nothing here touches the live site or its databases.
 
 ## What you need
