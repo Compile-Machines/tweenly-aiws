@@ -202,6 +202,14 @@ docker compose -f infra/docker-compose.yml up --build
 
 The app is on http://localhost:8080/interpolate.
 
+### Without Neon
+
+`docker-compose.local.yml` adds a small PostgreSQL. Set `LOCAL_DB_PASSWORD`, `INTERNAL_KEY` and `AUTH_SECRET` in `infra/.env` to random letters and digits, put any text in `JOBS_DB_URL` and `MEDIA_DB_URL`, then:
+
+```sh
+docker compose -f infra/docker-compose.yml -f infra/docker-compose.local.yml up --build
+```
+
 If you only want to make videos on your computer, you need only [the engine](https://github.com/Compile-Machines/tweenly-engine).
 
 ## How the parts work together

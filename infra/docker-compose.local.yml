@@ -1,0 +1,47 @@
+# A small PostgreSQL for testing on your PC, so you need no Neon and never touch the live databases.
+# Used together with docker-compose.yml:
+#   docker compose -f infra/docker-compose.yml -f infra/docker-compose.local.yml up --build
+# Start again with empty databases and no videos: the same command with `down -v` instead of `up --build`.
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: tweenly
+      POSTGRES_PASSWORD: ${LOCAL_DB_PASSWORD:?Set LOCAL_DB_PASSWORD in infra/.env}
+      POSTGRES_DB: jobs_db
+    configs:
+      # Runs once, when the databases are still empty
+      - source: second_database
+        target: /docker-entrypoint-initdb.d/media_db.sql
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP: while it is being set up, PostgreSQL answers only on its socket
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "tweenly", "-d", "media_db"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+    restart: unless-stopped
+
+  # These replace JOBS_DB_URL and MEDIA_DB_URL, so a Neon address in infra/.env is not used here
+  media-service:
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/media_db?user=tweenly&password=${LOCAL_DB_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  job-service:
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/jobs_db?user=tweenly&password=${LOCAL_DB_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+
+configs:
+  second_database:
+    content: CREATE DATABASE media_db;
+
+volumes:
+  db:
